@@ -32,3 +32,12 @@ async def get_db_session() -> AsyncGenerator[AsyncSession, None]:
     assert _session_factory is not None
     async with _session_factory() as session:
         yield session
+
+
+async def check_database() -> bool:
+    from sqlalchemy import text
+
+    engine = get_engine()
+    async with engine.connect() as connection:
+        result = await connection.execute(text("SELECT 1"))
+        return result.scalar_one() == 1
