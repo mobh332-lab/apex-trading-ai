@@ -1,10 +1,14 @@
 from fastapi import FastAPI
 
+from backend.app.api.market_data import router as market_data_router
+
 app = FastAPI(
     title="APEX TRADING AI API",
-    version="0.1.0",
+    version="0.2.0",
     description="Research and analytics API. No brokerage order execution is provided.",
 )
+
+app.include_router(market_data_router)
 
 
 @app.get("/health", tags=["system"])
