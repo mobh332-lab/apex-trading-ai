@@ -1,4 +1,5 @@
 import re
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from typing import Any
 
@@ -21,9 +22,9 @@ def _validate_symbol(value: str) -> str:
     return symbol
 
 
-async def _fetch(call) -> dict[str, Any]:
+async def _fetch(call: Callable[[], Awaitable[dict[str, Any]]]) -> dict[str, Any]:
     try:
-        data = await call
+        data = await call()
     except MassiveConfigurationError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except MassiveAPIError as exc:
@@ -38,10 +39,10 @@ async def _fetch(call) -> dict[str, Any]:
 @router.get("/stocks/{ticker}/snapshot")
 async def stock_snapshot(ticker: str) -> dict[str, Any]:
     symbol = _validate_symbol(ticker)
-    return await _fetch(MassiveClient().stock_snapshot(symbol))
+    return await _fetch(lambda: MassiveClient().stock_snapshot(symbol))
 
 
 @router.get("/options/{underlying}/chain")
 async def options_chain(underlying: str) -> dict[str, Any]:
     symbol = _validate_symbol(underlying)
-    return await _fetch(MassiveClient().options_chain_snapshot(symbol))
+    return await _fetch(lambda: MassiveClient().options_chain_snapshot(symbol))
