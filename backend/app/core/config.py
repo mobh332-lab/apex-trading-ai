@@ -11,11 +11,16 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "APEX TRADING AI"
-    environment: str = "development"
-    log_level: str = "INFO"
-    database_url: str = "postgresql+asyncpg://apex:change-me@localhost:5432/apex"
-    redis_url: str = "redis://localhost:6379/0"
+    app_name: str = Field(default="APEX TRADING AI", validation_alias="APEX_APP_NAME")
+    environment: str = Field(default="development", validation_alias="APEX_ENV")
+    log_level: str = Field(default="INFO", validation_alias="APEX_LOG_LEVEL")
+    database_url: str = Field(
+        default="postgresql+asyncpg://apex:change-me-local-only@localhost:5432/apex",
+        validation_alias="APEX_DATABASE_URL",
+    )
+    redis_url: str = Field(
+        default="redis://localhost:6379/0", validation_alias="APEX_REDIS_URL"
+    )
     massive_api_key: str | None = Field(default=None, validation_alias="MASSIVE_API_KEY")
     massive_base_url: str = "https://api.massive.com"
     massive_timeout_seconds: float = 15.0
